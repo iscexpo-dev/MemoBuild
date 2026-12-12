@@ -5,13 +5,11 @@ edition = "2021"
 description = "A high-performance incremental build system with smart caching and OCI image support"
 license = "MIT"
 repository = "https://github.com/nrelab/MemoBuild"
-homepage = "https://github.com/nrelab/MemoBuild"
 keywords = ["build-system", "caching", "docker", "incremental", "oci"]
 categories = ["development-tools", "command-line-utilities"]
 
 [dependencies]
 blake3 = "1"
-petgraph = "0.6"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 regex = "1"
@@ -36,13 +34,10 @@ tar = "0.4"
 flate2 = "1.0"
 async-trait = "0.1"
 oci-spec = "0.6"
-containerd-client = { version = "0.4", optional = true }
 tonic = { version = "0.14", optional = true, features = ["transport"] }
-tonic-reflection = { version = "0.14", optional = true }
 tonic-prost = { version = "0.14" }
 tokio-stream = "0.1"
 prost = { version = "0.14", optional = true }
-prost-types = { version = "0.14", optional = true }
 parking_lot = "0.12"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "fmt", "ansi"] }
@@ -52,8 +47,6 @@ rustls = "0.21"
 rustls-pemfile = "1.0"
 axum-server = { version = "0.5", features = ["tls-rustls"] }
 rcgen = "0.11"
-tower_governor = "0.3"
-governor = "0.6"
 argon2 = "0.5"
 vaultrs = "0.7"
 base64 = "0.21"
@@ -61,8 +54,6 @@ base64 = "0.21"
 # Phase 2: Object storage + Redis + metrics
 fred = { version = "6", features = ["serde-json"] }
 aws-sdk-s3 = "0.35"
-aws-config = "0.57"
-google-cloud-storage = "0.14"
 prometheus-client = "0.22"
 opentelemetry = { version = "0.31", features = ["trace"] }
 opentelemetry_sdk = { version = "0.31", features = ["rt-tokio"] }
@@ -83,8 +74,8 @@ protobuf-src = "2.1"
 [features]
 default = ["remote-exec"]
 server = []
-containerd = ["containerd-client", "tonic", "tonic-reflection", "prost", "prost-types"]
-remote-exec = ["tonic", "tonic-reflection", "prost", "prost-types"]
+containerd = ["tonic", "prost"]
+remote-exec = ["tonic", "prost"]
 
 [dev-dependencies]
 criterion = "0.8.2"
