@@ -5,15 +5,18 @@ use oci_spec::runtime::*;
 
 use crate::sandbox::ResourceLimits;
 
-pub fn build_spec<L: Into<ResourceLimits>>(
+/// The OCI spec version used for container configuration.
+/// Change this constant if you need to target a different OCI runtime spec version.
+const OCI_SPEC_VERSION: &str = "1.0.2-dev";
+
+pub fn build_spec(
     cmd: &str,
     env: &HashMap<String, String>,
     rootfs: &Path,
-    limits: L,
+    cwd: &str,
+    limits: ResourceLimits,
     network_enabled: bool,
 ) -> Spec {
-    let limits = limits.into();
-
     let mut namespaces = vec![
         LinuxNamespaceBuilder::default()
             .typ(LinuxNamespaceType::Pid)
@@ -49,7 +52,7 @@ pub fn build_spec<L: Into<ResourceLimits>>(
                 .map(|(k, v)| format!("{}={}", k, v))
                 .collect::<Vec<_>>(),
         )
-        .cwd("/workspace")
+        .cwd(cwd)
         .terminal(false)
         .build()
         .unwrap();
@@ -70,8 +73,12 @@ pub fn build_spec<L: Into<ResourceLimits>>(
         has_resources = true;
     }
     if let Some(memory_mb) = limits.memory_mb {
+        let memory_bytes = memory_mb
+            .checked_mul(1024 * 1024)
+            .and_then(|bytes| i64::try_from(bytes).ok())
+            .expect("memory limit exceeds OCI specification range");
         let memory = LinuxMemoryBuilder::default()
-            .limit((memory_mb as i64) * 1024 * 1024)
+            .limit(memory_bytes)
             .build()
             .unwrap();
         resources.set_memory(Some(memory));
@@ -99,7 +106,7 @@ pub fn build_spec<L: Into<ResourceLimits>>(
     ];
 
     SpecBuilder::default()
-        .version("1.0.2-dev")
+        .version(OCI_SPEC_VERSION)
         .process(process)
         .root(root)
         .linux(linux)
@@ -108,10 +115,16 @@ pub fn build_spec<L: Into<ResourceLimits>>(
         .unwrap()
 }
 
-pub fn build_spec_simple(
-    cmd: &str,
-    env: &HashMap<String, String>,
-    rootfs: &Path,
-) -> Spec {
-    build_spec(cmd, env, rootfs, ResourceLimits::default(), false)
+/// Builds a spec with default resource limits and working directory "/workspace".
+///
+/// Networking is disabled by default in this function.
+pub fn build_spec_simple(cmd: &str, env: &HashMap<String, String>, rootfs: &Path) -> Spec {
+    build_spec(
+        cmd,
+        env,
+        rootfs,
+        "/workspace",
+        ResourceLimits::default(),
+        false,
+    )
 }
