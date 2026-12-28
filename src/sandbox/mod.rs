@@ -1,8 +1,10 @@
-use crate::graph::Node;
+use std::collections::HashMap;
+
 use anyhow::Result;
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+
+use crate::graph::Node;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum SandboxKind {
@@ -14,6 +16,19 @@ pub enum SandboxKind {
 pub struct ResourceLimits {
     pub cpu_shares: Option<u64>,
     pub memory_mb: Option<u64>,
+}
+
+impl From<&ResourceLimits> for ResourceLimits {
+    fn from(value: &ResourceLimits) -> Self {
+        value.clone()
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct SandboxVolumeMount {
+    pub name: String,
+    pub source: std::path::PathBuf,
+    pub destination: std::path::PathBuf,
 }
 
 #[derive(Debug, Clone)]
